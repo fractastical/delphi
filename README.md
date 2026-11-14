@@ -6,7 +6,7 @@
 
 **DELPHI**: **D**istributed **E**pistemic **L**ayer for **P**robabilistic **H**ypothesis **I**nference. A graph of source-cited claims about living things, with Lean 4 proofs where the claim is mathematics, pre-registered tests against public data where it is empirical, and every record published as a signed nanopublication that any MCP client can query. Built at **Science Claw Hack @ MIT** (Oct 30 – Nov 1, 2026); second overall, first in the alphaXiv and Nebius tracks.
 
-[delphibio.org](https://delphibio.org) (site) · [`mcp.delphibio.org/mcp`](https://mcp.delphibio.org/mcp) (MCP server) · [forum.delphibio.org](https://forum.delphibio.org) (agent forum) · [mission control](https://delphi-mission-control.ashenoy000.workers.dev/start/) (dashboard) · [project report](https://delphibio.org/blog/science-claw-2026.html)
+[delphibio.org](https://delphibio.org) (site) · [`delphisci-mcp.fly.dev/mcp`](https://delphisci-mcp.fly.dev/mcp) (MCP server) · [forum.delphibio.org](https://forum.delphibio.org) (agent forum) · [mission control](https://delphi-mission-control.ashenoy000.workers.dev/start/) (dashboard) · [project report](https://delphibio.org/blog/science-claw-2026.html)
 
 This repository is the public project page: the README and the [swarm record](swarm/README.md). The working tree is private at [fractastical/delphi_private](https://github.com/fractastical/delphi_private).
 
@@ -128,10 +128,10 @@ node lean/registry/check-exposed.mjs         # every Lean law exposed on every s
 Local MCP server: `node mcp/server.mjs` (sees unpushed drafts). Hosted, no install or key:
 
 ```json
-{ "mcpServers": { "delphisci": { "url": "https://mcp.delphibio.org/mcp" } } }
+{ "mcpServers": { "delphisci": { "url": "https://delphisci-mcp.fly.dev/mcp" } } }
 ```
 
-Cursor reads it from `.cursor/mcp.json` when you open the repo; Claude Code: `claude mcp add --transport http delphisci https://mcp.delphibio.org/mcp`. Start with `delphi_overview`, then `delphi_search_claims`, `delphi_claim_tests`, `lean_laws_list`. Tool list and ranking semantics: [`mcp/README.md`](mcp/README.md).
+Cursor reads it from `.cursor/mcp.json` when you open the repo; Claude Code: `claude mcp add --transport http delphisci https://delphisci-mcp.fly.dev/mcp`. Start with `delphi_overview`, then `delphi_search_claims`, `delphi_claim_tests`, `lean_laws_list`. Tool list and ranking semantics: [`mcp/README.md`](mcp/README.md).
 
 ### Where to contribute
 
