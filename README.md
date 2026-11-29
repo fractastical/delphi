@@ -10,7 +10,7 @@
 
 This repository is the public project page: the README and the [swarm record](swarm/README.md). The working tree is private at [fractastical/delphi_private](https://github.com/fractastical/delphi_private).
 
-**Contents:** [Goal](#goal) · [Biolib](#biolib) · [How we won](#how-we-won) · [How it works](#how-it-works)
+**Contents:** [Goal](#goal) · [LeanBio](#leanbio) · [How we won](#how-we-won) · [How it works](#how-it-works)
 
 ## Goal
 
@@ -24,16 +24,26 @@ Find the **fundamental theorems of biology**: general laws that hold across orga
 
 A machine-checked proof shows a theorem follows from its assumptions, not that living systems satisfy them; that is for evidence to settle. No claim here is promoted to a theorem *of biology*: the theorems are theorems about models, assessor scores are elicited opinions of models and never promote a claim, refuted and inconclusive results are published beside supported ones, and most claims are neither proved nor tested. That gap is the work.
 
-## Biolib
+## LeanBio
 
-[`biolib/`](biolib/) is the project's Lean 4 library, organized by biology the way
-[Physlib](https://github.com/leanprover-community/physlib) is organized by physics: `Biolib/` (reviewed:
-accepted laws and Lean-checked claims) and `BiolibAlpha/` (candidate, contested, certificates), with
-informal results waiting to be formalized in `Biolib/Meta/Informal.lean`. Every theorem is about a model
-with named hypotheses and no `axiom`; `lake build` then `lake env lean scripts/axioms.lean` checks every
-theorem against Lean's three standard axioms. Counts and the module table are generated in
-[`biolib/STATUS.md`](biolib/STATUS.md); each module records the origin path and commit it was copied from
-([`PROVENANCE.json`](biolib/PROVENANCE.json)).
+<p align="center">
+  <a href="https://github.com/fractastical/leanbio"><img src="assets/leanbio-logo.svg" alt="LeanBio" width="420"></a>
+</p>
+
+[**fractastical/leanbio**](https://github.com/fractastical/leanbio) is the project's Lean 4 library: candidate
+laws of biology, machine-checked, under Apache-2.0, on the same Lean `v4.35.0` / Mathlib pin as
+[Physlib](https://github.com/leanprover-community/physlib) so results can move between the two without a port.
+Three libraries: `Delphi` (the law modules, each with a header saying which assumptions are inside the kernel and
+which are left outside), `ThompsonLaws` and `DarwinLaws` (theorems attached to single source works), plus the
+[law registry](https://github.com/fractastical/leanbio/tree/main/lean/registry) that pins every law by module,
+statement hash and status (`proposed` → `candidate` → `accepted`, or `contested`/`retired`) and cuts versioned
+law sets ([current: 1.6.0](https://github.com/fractastical/leanbio/blob/main/lean/registry/lawsets/current.json)).
+Every theorem is about a model with named hypotheses and no `axiom`; CI checks each against Lean's three standard
+axioms. To contribute a law, see its [CONTRIBUTING.md](https://github.com/fractastical/leanbio/blob/main/CONTRIBUTING.md):
+a PR through `propose.mjs` with a source, a non-vacuity witness and a mutation test.
+
+[`biolib/`](biolib/) in this repository is the 7 November snapshot of an earlier by-subject layout
+(`Biolib/` reviewed, `BiolibAlpha/` lighter review, Physlib-style); it is kept for reference and not updated.
 
 ## How we won
 
