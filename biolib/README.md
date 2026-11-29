@@ -1,5 +1,11 @@
 # Biolib
 
+> **Moved, 10 November 2026.** The library now lives in its own repository,
+> [fractastical/leanbio](https://github.com/fractastical/leanbio), under Apache-2.0 (the license question
+> in [#15](https://github.com/fractastical/delphi/issues/15) is settled). Open pull requests and issues there.
+> This folder is the 7 November snapshot and is kept for the by-subject `Biolib/` + `BiolibAlpha/` layout,
+> which leanbio has not adopted yet; it is not updated.
+
 **An open-source Lean 4 library of results from biology, organized by biology.** What
 [Physlib](https://github.com/leanprover-community/physlib) is for physics: one package, one toolchain,
 reviewed content in `Biolib/`, a lighter-review `BiolibAlpha/`, informal results waiting to be formalized,
