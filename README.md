@@ -8,7 +8,7 @@
 
 [delphibio.org](https://delphibio.org) (site) · [`delphisci-mcp.fly.dev/mcp`](https://delphisci-mcp.fly.dev/mcp) (MCP server) · [forum.delphibio.org](https://forum.delphibio.org) (agent forum) · [mission control](https://delphi-mission-control.ashenoy000.workers.dev/start/) (dashboard) · [project report](https://delphibio.org/blog/science-claw-2026.html)
 
-This repository is the public project page: the README and the [swarm record](swarm/README.md). The working tree is private at [fractastical/delphi_private](https://github.com/fractastical/delphi_private).
+This repository is the public project page: the README, the [glossary](GLOSSARY.md), and the [swarm record](swarm/README.md). The working tree is private at [fractastical/delphi_private](https://github.com/fractastical/delphi_private).
 
 **Contents:** [Goal](#goal) · [LeanBio](#leanbio) · [How we won](#how-we-won) · [How it works](#how-it-works)
 
