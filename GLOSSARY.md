@@ -82,7 +82,7 @@ A versioned statement in the law registry, with a scope and a status, that a des
 
 A snapshot that pins every law's version, status and content hash, so an older verdict can be re-run. It is not a subject area. Aerodynamics is not a lawset.
 
-*Source: `lean/registry/README.md`; `studio/engineering/solvers/BEST_PRACTICES.md` ("Name the body of work").*
+*Source: `lean/registry/README.md`; `BEST_PRACTICES.md` (§16) ("Name the body of work").*
 
 ## Lean 4
 
@@ -112,7 +112,7 @@ Lean's checker, as this project uses the phrase: the kernel, and the axioms it t
 
 A program that shows a stated law holds. A solver computes. The two meet only when a receipt names the law.
 
-*Source: `studio/engineering/solvers/BEST_PRACTICES.md` (published as `docs/jobs/solver-architecture.html`).*
+*Source: `BEST_PRACTICES.md` (§16) (published as `docs/jobs/solver-architecture.html`).*
 
 ## queen
 
@@ -124,7 +124,7 @@ In the swarm, a queen owns one sub-domain and spawns workers. Each worker does o
 
 The one record a solver writes for one run. A law counts as tested only when the receipt names that law, by its id or by its Lean theorem. Assumed and outside are not tests.
 
-*Source: `scripts/site/jobs.json`; `studio/engineering/solvers/BEST_PRACTICES.md`.*
+*Source: `scripts/site/jobs.json`; `BEST_PRACTICES.md` (§16).*
 
 ## registry
 
@@ -136,13 +136,13 @@ Two lists share the word. The law registry (`lean/registry/` in [`fractastical/l
 
 A pinned program that reads a case and writes one receipt. A container that has exited is not, by itself, a passed check.
 
-*Source: `studio/engineering/solvers/BEST_PRACTICES.md` ("One solver, one receipt").*
+*Source: `BEST_PRACTICES.md` (§16) ("One solver, one receipt").*
 
 ## solver architecture
 
-How a computation is tied to a law. One solver writes one receipt, and five checks stay separate: controls, a mutant, refinement, a certificate, and an empirical anchor. See [`studio/engineering/solvers/BEST_PRACTICES.md`](studio/engineering/solvers/BEST_PRACTICES.md).
+How a computation is tied to a law. One solver writes one receipt, and five checks stay separate: controls, a mutant, refinement, a certificate, and an empirical anchor. See [`BEST_PRACTICES.md` (§16)](BEST_PRACTICES.md#16-solvers-and-biocompiler-suites).
 
-*Source: `scripts/site/jobs.json`; `studio/engineering/solvers/BEST_PRACTICES.md`.*
+*Source: `scripts/site/jobs.json`; `BEST_PRACTICES.md` (§16).*
 
 ## sorry
 
