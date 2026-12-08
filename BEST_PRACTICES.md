@@ -1,15 +1,31 @@
 # Best practices
 
-How this project builds, publishes, and queries Project Delphi nanopublications. It is
-adapted from the
+How Project Delphi verifies computational models, formalizes candidate laws of biology, and
+publishes immutable nanopublication records. The nanopublication rules are adapted from the
 [Project Delphi Ontology](https://github.com/fractastical/project-delphi-ontology), mainly
 its [publishing best practice](https://github.com/fractastical/project-delphi-ontology/blob/main/PUBLISHING.md)
 and [ontology reference](https://github.com/fractastical/project-delphi-ontology/blob/main/ONTOLOGY.md).
-Where this file and upstream disagree, upstream wins. Fix this file.
+Where the ontology rules here and upstream disagree, upstream wins — fix this file.
+
+## Core verification rule: two valid paths for solvers & external simulators
+
+Whenever Delphi runs, wraps, or claims equivalence to an external scientific simulator (such
+as **PhysiCell** or **BETSE**) or compiles a physical/biological model, it must satisfy at
+least one of two explicit verification paths — recorded in `studio/engineering/solvers/catalog.json`,
+hashed into `suite_sha256`, and emitted into its versioned `solver-nanopub/2` draft (see
+[§16. Solvers and biocompiler suites](#16-solvers-and-biocompiler-suites)):
+
+| Path | `equivalence.route` | What it requires to claim `status: "verified"` |
+|---|---|---|
+| **Path 1 — Source checksum** | `source-checksum` | Pin the exact upstream repository, commit/tag or lockfile; SHA-256 hash the upstream source plus every local patch/add-on kept strictly separate from upstream core; execute the checksummed source verbatim and log `(upstream_commit, source_sha256, patch_sha256, config_sha256)` on every receipt. |
+| **Path 2 — Lean 4 formalization** | `lean-formalized` | Formalize the governing discrete/continuous equations in Lean 4 (`0 sorry`, standard axioms only) so mathematical equivalence is kernel-checked, **and** attach a frozen differential parity receipt (`max_abs_err <= tol`) against the checksummed upstream reference binary. |
+| **Both (gold standard)** | `both` | Maintain both `source-checksum` and `lean-formalized` together (current target for **PhysiCell** `spheroid-bioelectric-replay` and **BETSE** `betse-membrane-compare`, both tracked honestly as `partial` until remaining gaps close). |
+| **Neither** | `homebrew-only` | Must be labelled `homebrew` (`status: "not-applicable"` or `"unverified"`), never named after an upstream simulator. |
 
 Published nanopubs are immutable. A mistake that reaches production costs a supersede or
-retract round, and the mistaken version stays on the network forever. A hackathon deadline
-is not a reason to skip the checks below. Publish to the test registry and promote later.
+retract round, and the mistaken version stays on the network forever. A deadline is never a
+reason to skip these checks: verify locally, publish to the test registry first, and promote
+to production only after review.
 
 ## The short version
 
@@ -39,9 +55,9 @@ is not a reason to skip the checks below. Publish to the test registry and promo
     only as a `result.json` has not been recorded.
 15. **Every PDF or image export carries the brand**: mark, footer, Inter and the site palette,
     read from `assets/brand/tokens.json`; `node assets/brand/check.mjs` must pass.
-16. **Solvers and biocompiler suites follow one checksummed receipt discipline**: one named
-    suite, one receipt, five separate dimensions (never a confidence score), and explicit
-    upstream-simulator equivalence (`source-checksum` or `lean-formalized`, else `homebrew`).
+16. **Solvers and biocompiler suites follow one checksummed receipt discipline** (§16): one
+    named suite, one receipt, five separate dimensions (never a confidence score), and the
+    dual upstream-simulator equivalence rule above (`source-checksum` or `lean-formalized`).
 
 ## 1. Use the 12-step loop where possible
 
@@ -610,54 +626,54 @@ when a checksummed receipt names the law and the artifact.
 
 ### Solver short version
 
-1. **Multiple named, checksummed VMs and software suites.** Do not treat the
+1. **Prove upstream-simulator equivalence by source checksum OR Lean 4
+   formalization.** Any suite that runs, wraps, or claims parity with an
+   external simulator (such as PhysiCell or BETSE) must satisfy either
+   `source-checksum` (checksummed upstream source/lockfile followed verbatim,
+   with any local patch diff hashed separately) or `lean-formalized` (Lean 4
+   formalization of the simulator's governing equations plus a frozen
+   differential parity receipt against the upstream reference), or `both`.
+   Otherwise it must be labelled `homebrew` and cannot claim upstream parity.
+2. **Multiple named, checksummed VMs and software suites.** Do not treat the
    biocompiler as one black box. Every VM or software suite — Lean 4 proof
    kernel, exact-fraction solver referee, SPEC-014 biodesign compiler,
-   PhysiCell bioelectric replay checker, Z3 constraint solver, STL manifold
-   gate, fluid/aero/structural solvers, and red-team fixtures — has a stable
-   name, declared runtime, and a live `suite_sha256` computed over its pinned
-   source and receipt files.
-2. **One suite, one receipt.** A suite is a pinned program that reads a case
+   PhysiCell bioelectric replay checker, BETSE membrane comparison suite, Z3
+   constraint solver, STL manifold gate, fluid/aero/structural solvers, and
+   red-team fixtures — has a stable name, declared runtime, and a live
+   `suite_sha256` computed over its pinned source and receipt files.
+3. **One suite, one receipt.** A suite is a pinned program that reads a case
    and writes one receipt. A container that exited is not a passed control.
-3. **Name the body of work and pin the lawset.** A body is the law ids that
+4. **Name the body of work and pin the lawset.** A body is the law ids that
    share one premise, pinned to `lean/registry/lawsets/current.json` (currently
    lawset `1.8.1`). A lawset version is a snapshot of every law, not a subject
    such as aerodynamics.
-4. **A suite tests a law only when the receipt names it.** `checked` counts
+5. **A suite tests a law only when the receipt names it.** `checked` counts
    only if the receipt text contains the law id or its Lean theorem. `assumed`
    and `outside` are not tests.
-5. **Keep the five dimensions apart.** Controls, mutant, refinement,
+6. **Keep the five dimensions apart.** Controls, mutant, refinement,
    certificate, and empirical anchor. Do not average them into a confidence
    score.
-6. **A force or motion result requires controls, mutant, and refinement all
+7. **A force or motion result requires controls, mutant, and refinement all
    pass.** Only a motion solver may move a body.
-7. **Freeze the gates before the run.** A fail stays a fail. Do not edit a
+8. **Freeze the gates before the run.** A fail stays a fail. Do not edit a
    band after seeing the number.
-8. **Version every nanopub and keep unsigned drafts distinct from signed
-   records.** Every suite receipt emits a `solver-nanopub/2` TriG draft carry­ing
+9. **Version every nanopub and keep unsigned drafts distinct from signed
+   records.** Every suite receipt emits a `solver-nanopub/2` TriG draft carrying
    `solv:suiteName`, `solv:suiteSha256`, `solv:nanopubSchemaVersion`, and the
    draft's own SHA-256. Drafts stay `unsigned-draft` until the ORCID key owner
    signs them. Downstream production nanopubs (trusty URIs already signed on the
    registry) are linked explicitly, never conflated with an unsigned solver
    draft.
-9. **Geometry is a verified door into real hardware.** STLs are checked for
-   closed oriented 2-manifoldness, Euler characteristic, positive signed volume,
-   canonical geometry SHA-256, and target printer envelope fit — plus deliberate
-   mutants (flipped winding, boundary hole, oversized envelope) that must be
-   rejected — before entering any fab lab, bioprinter, or wet-lab target.
-10. **Label outside-end hardware honestly.** Formlabs SLA resin casts, desktop
+10. **Geometry is a verified door into real hardware.** STLs are checked for
+    closed oriented 2-manifoldness, Euler characteristic, positive signed volume,
+    canonical geometry SHA-256, and target printer envelope fit — plus deliberate
+    mutants (flipped winding, boundary hole, oversized envelope) that must be
+    rejected — before entering any fab lab, bioprinter, or wet-lab target.
+11. **Label outside-end hardware honestly.** Formlabs SLA resin casts, desktop
     FFF hygromorphs, hydrogel bioprinters, living-machine wet labs, and Fab Lab
     digital fabrication are tracked in `fab_targets.json` with separate status
     and explicit `not_established` boundaries. A static resin cast of a xenobot
     is never called a living xenobot.
-11. **Prove upstream-simulator equivalence by source checksum OR Lean 4
-    formalization.** Any suite that runs, wraps, or claims parity with an
-    external simulator (such as PhysiCell or BETSE) must satisfy either
-    `source-checksum` (checksummed upstream source/lockfile followed verbatim,
-    with any local patch diff hashed separately) or `lean-formalized` (Lean 4
-    formalization of the simulator's governing equations plus a frozen
-    differential parity receipt against the upstream reference), or `both`.
-    Otherwise it must be labelled `homebrew` and cannot claim upstream parity.
 
 ### 1. Multi-VM and multi-suite biocompiler architecture
 
