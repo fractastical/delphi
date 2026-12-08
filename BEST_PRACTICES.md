@@ -33,6 +33,12 @@ is not a reason to skip the checks below. Publish to the test registry and promo
 13. **Causal links use the Relation Ontology, and molecular chains are linked to, not
     copied.** An RO IRI for every causal edge; an INDRA statement hash, GO-CAM model or
     SIGNOR record for the mechanism, fetched live and dated.
+14. **A record is not done until its nanopub is on the test registry.** Claims, assessments,
+    data tests, proofs, scouting findings: each has a builder and a publish command, and the
+    unit of work ends with `npm run status` showing no `!` in its row. A result that exists
+    only as a `result.json` has not been recorded.
+15. **Every PDF or image export carries the brand**: mark, footer, Inter and the site palette,
+    read from `assets/brand/tokens.json`; `node assets/brand/check.mjs` must pass.
 
 ## 1. Use the 12-step loop where possible
 
@@ -515,6 +521,74 @@ edge nobody else curates, a mechanism linked across scales to a regularity about
 behaviour or selection, is the one worth asserting here, with its agent, its reading of the
 claim, and its evidence item like any other record.
 
+## 14. The nanopub is part of the task, not a follow-up
+
+Added Nov 8 2026, after `npm run status` showed that every data test in the repository (634
+complete results across ten projects, going back to Oct 31) had an unsigned draft and
+**none** had ever been published, while the claims and assessments they tested were all on
+production. Tests were run, recounted and gated, and the record was forgotten each time,
+because publishing was treated as a later step that belonged to someone else. It is not. A
+finding that is not on the registry cannot be cited, superseded or retracted, and the next
+team cannot see it.
+
+**The rule.** Whoever completes a record publishes its nanopub to the test registry in the same
+unit of work, commits the signed files and manifest with it (section 3), and does not report
+the work as done until `npm run status` shows the row without a `!`. This holds for every
+record type:
+
+| record | built by | published by |
+|---|---|---|
+| claim | `claim-sources/<project>/build/generate.mjs` | `claim-sources/<project>/build/publish.mjs --registry test` |
+| assessment | `claim-sources/<project>/build/generate-assessments.mjs` | same, `--dir nanopubs/assessments-unsigned` |
+| data test (`result.json` with `status: complete`) | `node test-data/claim-tests/build-test-nanopubs.mjs [claim-id]` | `node scripts/release/publish.mjs --registry test --dir test-data/claim-tests/nanopubs/unsigned --only <claim-id>` |
+| problem, approach, run | `problems/build/*` | `scripts/release/publish.mjs --dir problems/nanopubs/unsigned` |
+| Lean proof | `lean/nanopubs/build.mjs` | `scripts/release/publish.mjs --dir lean/nanopubs/unsigned` |
+
+A project that introduces a new record type adds its row here and a row in `scripts/release/status.mjs`
+in the same change, so the gap shows up in the table rather than in someone's memory.
+
+**What "done" means for a data test, in order:** pre-registration committed → run → recount by
+another agent (A12) → faithfulness file by another provider (A9) → `build-test-nanopubs.mjs` →
+publish to test → commit signed files and manifest → `npm run status` clean. The A9 verdict and
+any `deviations` are part of the record the nanopub carries; publish after them, not before,
+so a `not-representative` verdict is published with the result rather than quietly after it.
+Production stays a separate, explicit approval from the key owner (section 4), and a batch is
+proposed for production with its `status` row, not from memory.
+
+**Things that are not excuses.** "The builder crashed on someone else's record" (fix the builder
+to skip and list, then publish the rest; this is what happened on Nov 8). "The record is over
+the registry's 1,200-triple limit" (split it: one evidence item per nanopub, section 6; two
+Darwin tests, `darwin1859-intro-04` and its `pr-107` run, are in this state and still unpublished).
+"It is only one record" (one record per task is the normal case). "Production needs approval"
+(test does not).
+
+## 15. Every PDF and image export carries the brand (added Nov 9)
+
+Anything we hand to someone outside the repo (a PDF brief, a slide deck, a one-pager, a figure for a
+paper) is read without the website around it, so it has to carry the identity itself. The style guide
+is **`assets/brand/tokens.json`**: the light-theme colours from `docs/css/delphi.css`, Inter from
+`assets/deck/fonts/`, the prism mark from the site header, the wordmark and the footer line. The site
+CSS is the source; `tokens.json` mirrors it and the check below fails if they drift.
+
+Every exporter follows these rules, and reads them from `tokens.json` rather than copying hex values:
+
+1. **Mark and wordmark on every page**, top-right (a cover may carry them larger).
+2. **Footer on every page**: `delphibio.org`, a one-line descriptor, and `page n / N`.
+3. **Type**: Inter for text, Georgia italic for quoted sources, the mono stack for code and paths.
+4. **Verdict colours are the site's**: supports/proved `ok`, mixed `warn`, refutes `specimen`,
+   inconclusive `ink_3` on `grid`. Never a palette of your own.
+5. **Provenance in small print** on the cover or last page: what built it, from which files, and the
+   version and commit of any external software whose output appears.
+6. **Every number on the page is read from a repo file** by the build script, as everywhere else.
+
+`node assets/brand/check.mjs` lists every script that prints a PDF (Chrome `--print-to-pdf`,
+matplotlib `PdfPages`/`savefig(*.pdf)`, reportlab, fpdf, weasyprint) and fails on any that does not read
+`tokens.json`, and on any drift between `tokens.json` and the site CSS or header mark. Run it before
+committing an export. First exporter under the rule: `claim-sources/crystals-and-form/taxa/show/brief.py`
+(`assets/crystal-builder-brief/`). Known offenders at the time of writing, to be brought in line by their
+owners: `scripts/site/build-overview-deck.mjs` and `scripts/site/build-lean-deck.mjs`, each carrying its own
+palette.
+
 ## Solvers
 
 Solver work follows [studio/engineering/solvers/BEST_PRACTICES.md](studio/engineering/solvers/BEST_PRACTICES.md).
@@ -523,3 +597,24 @@ The nanopub cites the mathematical subset the solver implements, such as
 aerodynamics. It tests a law only when that receipt names the law.
 The reliability report does not carry a confidence score. Signing waits for
 the ORCID key owner.
+
+**Upstream-simulator equivalence rule (PhysiCell, BETSE, and other external engines).**
+Whenever a suite executes, wraps, or claims parity with an external simulator, it must
+declare an explicit `equivalence` route in `studio/engineering/solvers/catalog.json`
+(hashed into `suite_sha256` and emitted into its `solver-nanopub/2` draft) satisfying
+at least one of two routes:
+
+1. **Source-checksum verbatim execution (`source-checksum`):** pin the exact upstream
+   repository/version/lockfile and SHA-256 checksums of the upstream source plus any
+   local patch or add-on kept strictly separate from upstream core, and execute that
+   checksummed source verbatim.
+2. **Lean 4 formalization + differential parity (`lean-formalized`):** formalize the
+   governing equations of both the upstream simulator's core model and our implementation
+   in Lean 4 (0 `sorry`, standard axioms only) and attach a frozen differential parity
+   receipt (`max_abs_err <= tol`) against the checksummed upstream reference binary.
+
+A re-implementation that satisfies neither route must be labelled `homebrew` (never
+named after the upstream simulator) with `equivalence.status` reported honestly as
+`unverified` or `partial`. For bioelectric tissue work, **both** PhysiCell
+(`spheroid-bioelectric-replay`) and BETSE (`betse-membrane-compare`) are tracked
+under this gate.
