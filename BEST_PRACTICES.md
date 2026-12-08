@@ -7,57 +7,79 @@ its [publishing best practice](https://github.com/fractastical/project-delphi-on
 and [ontology reference](https://github.com/fractastical/project-delphi-ontology/blob/main/ONTOLOGY.md).
 Where the ontology rules here and upstream disagree, upstream wins — fix this file.
 
-## Core verification rule: two valid paths for solvers & external simulators
+## Order of operations
 
-Whenever Delphi runs, wraps, or claims equivalence to an external scientific simulator (such
-as **PhysiCell** or **BETSE**) or compiles a physical/biological model, it must satisfy at
-least one of two explicit verification paths — recorded in `studio/engineering/solvers/catalog.json`,
-hashed into `suite_sha256`, and emitted into its versioned `solver-nanopub/2` draft (see
-[§16. Solvers and biocompiler suites](#16-solvers-and-biocompiler-suites)):
+Follow these seven stages **in order**. Published nanopubs are immutable: a mistake that
+reaches production costs a supersede or retract round, and the mistaken version stays on the
+network forever. A deadline is never a reason to skip a gate.
 
-| Path | `equivalence.route` | What it requires to claim `status: "verified"` |
+### Step 1 — Source the claim & choose the verification path (§1, §5, §6, §13, §16)
+
+- **Source every assertion** to a resolvable paper or dataset identifier; give every dataset
+  its own nanopub and have claims point to its IRI (§5, §6).
+- **Link causal chains, do not copy them**: use Relation Ontology (RO) IRIs for causal edges
+  and cite live, dated INDRA statement hashes, GO-CAM models, or SIGNOR records (§13).
+- **For any solver or external simulator (PhysiCell, BETSE, etc.), declare the equivalence
+  path up front** in `studio/engineering/solvers/catalog.json` (hashed into `suite_sha256`
+  and emitted into `solver-nanopub/2`, §16):
+
+| Path | `equivalence.route` | Requirement to claim `status: "verified"` |
 |---|---|---|
-| **Path 1 — Source checksum** | `source-checksum` | Pin the exact upstream repository, commit/tag or lockfile; SHA-256 hash the upstream source plus every local patch/add-on kept strictly separate from upstream core; execute the checksummed source verbatim and log `(upstream_commit, source_sha256, patch_sha256, config_sha256)` on every receipt. |
-| **Path 2 — Lean 4 formalization** | `lean-formalized` | Formalize the governing discrete/continuous equations in Lean 4 (`0 sorry`, standard axioms only) so mathematical equivalence is kernel-checked, **and** attach a frozen differential parity receipt (`max_abs_err <= tol`) against the checksummed upstream reference binary. |
+| **Path 1 — Source checksum** | `source-checksum` | Pin the exact upstream repository, commit/tag or lockfile; SHA-256 hash the upstream source plus every local patch/add-on kept strictly separate from upstream core; execute verbatim and record `(upstream_commit, source_sha256, patch_sha256, config_sha256)` on every receipt. |
+| **Path 2 — Lean 4 formalization** | `lean-formalized` | Formalize the governing discrete/continuous equations in Lean 4 (`0 sorry`, standard axioms only) so equivalence is kernel-checked, **and** attach a frozen differential parity receipt (`max_abs_err <= tol`) against the checksummed upstream reference binary. |
 | **Both (gold standard)** | `both` | Maintain both `source-checksum` and `lean-formalized` together (current target for **PhysiCell** `spheroid-bioelectric-replay` and **BETSE** `betse-membrane-compare`, both tracked honestly as `partial` until remaining gaps close). |
 | **Neither** | `homebrew-only` | Must be labelled `homebrew` (`status: "not-applicable"` or `"unverified"`), never named after an upstream simulator. |
 
-Published nanopubs are immutable. A mistake that reaches production costs a supersede or
-retract round, and the mistaken version stays on the network forever. A deadline is never a
-reason to skip these checks: verify locally, publish to the test registry first, and promote
-to production only after review.
+### Step 2 — Formalize governing laws & constraints in Lean 4 (§1, §16)
 
-## The short version
+- Formalize each mathematical reading in `lean/Delphi/` with `0 sorry`, standard axioms only,
+  and a deliberately broken negative variant that fails to compile.
+- Register every law and its `*_rules_out` elimination constraints in `lean/registry/`,
+  pinned to the current lawset (`lean/registry/lawsets/current.json`).
 
-1. **Build through the 12-step loop** wherever the work allows it.
-2. **Inspect for dummy data** before anything is signed.
-3. **Publish every batch to the test registry first**, and commit and push the signed files
-   and manifest in the same step. Never go straight to production.
-4. **Promote to production only after review**, never during the hack by default.
-5. **Source every assertion** with a dataset identifier or the paper it was extracted from.
-6. **Give every dataset its own nanopub**, and have claims point at its IRI.
-7. **Never overwrite: supersede or retract**, signed with the same key.
-8. **Record every publication** in a manifest, and never commit keys.
-9. **Use the ontology as defined**: reuse standard terms, keep claims, scores, and
-   probabilities distinct.
-10. **Query without assuming inference**: enumerate every spelling of a term.
-11. **While attempting an approach, publish each PKG nanopub before the next step**:
-    the choice, then each step rating, then that step's outcome. Production is the
-    timestamp. The step waits until that URI is in the manifest and the commit is pushed.
-12. **Log which agent did which task.** One append-only line per task: time, agent name,
-    model if known, the task in one sentence, and where the result is. A failed task stays.
-13. **Causal links use the Relation Ontology, and molecular chains are linked to, not
-    copied.** An RO IRI for every causal edge; an INDRA statement hash, GO-CAM model or
-    SIGNOR record for the mechanism, fetched live and dated.
-14. **A record is not done until its nanopub is on the test registry.** Claims, assessments,
-    data tests, proofs, scouting findings: each has a builder and a publish command, and the
-    unit of work ends with `npm run status` showing no `!` in its row. A result that exists
-    only as a `result.json` has not been recorded.
-15. **Every PDF or image export carries the brand**: mark, footer, Inter and the site palette,
-    read from `assets/brand/tokens.json`; `node assets/brand/check.mjs` must pass.
-16. **Solvers and biocompiler suites follow one checksummed receipt discipline** (§16): one
-    named suite, one receipt, five separate dimensions (never a confidence score), and the
-    dual upstream-simulator equivalence rule above (`source-checksum` or `lean-formalized`).
+### Step 3 — Freeze the test case, gates & mutants before running (§1, §11, §16)
+
+- Commit the hypothesis, bounds, pass/fail criteria, and deliberate mutant fixtures **before**
+  downloading data or inspecting outputs (`test-data/claim-tests/<id>/result.json` for data
+  tests; `studio/engineering/solvers/catalog.json` and case files for solvers). A fail stays
+  a fail.
+- While attempting a PKG problem approach, publish each step nanopub (choice → step rating →
+  outcome) before taking the next step; production is the timestamp (§11).
+
+### Step 4 — Execute, log provenance & write checksummed receipts (§12, §16)
+
+- Log one append-only line per agent task: timestamp, agent/model, one-sentence task, and
+  output path — failed tasks stay (§12).
+- Run solvers as named, checksummed suites (`PYTHONPATH=studio python3 -m engineering.solvers.run_pipeline`),
+  recording live `suite_sha256` and **five separate dimensions** (`controls`, `mutant`,
+  `refinement`, `certificate`, `empirical` — never averaged into a confidence score). A law
+  counts as `checked` only when the receipt explicitly names the law id or Lean theorem.
+- Before any outside-end hardware target (Formlabs SLA, FFF, bioprinters, Fab Lab), pass the
+  deterministic STL manifold & mutant gate (`stl_gate.py`) and label physical status and
+  `not_established` limits honestly (§16).
+
+### Step 5 — Audit blind & inspect before signing (§1, §2, §9, §15)
+
+- **Build through the 12-step loop** with `assessor != builder` and at least two blind
+  assessor providers for every claim/test audit (§1).
+- **Inspect for dummy data** before anything is signed (§2), and verify ontology terms keep
+  claims, scores, and probabilities distinct (§9).
+- **Check every PDF or image export** against `assets/brand/tokens.json` with
+  `node assets/brand/check.mjs` (§15).
+
+### Step 6 — Publish to the test registry as part of the task (§3, §8, §14, §16)
+
+- A record is not done until its nanopub is on the **test registry** (never straight to
+  production). Build drafts (`solver-nanopub/2` or claim/assessment/test/proof nanopubs),
+  publish to test, commit and push the signed files and manifest in the same step (never
+  commit keys), and confirm `npm run status` shows no `!` in that row (§3, §8, §14).
+
+### Step 7 — Promote to production after review, revise without overwriting, query safely (§4, §7, §10)
+
+- **Promote to production only after explicit review** by the ORCID key owner (§4).
+- **Never overwrite**: correct via `supersede` or withdraw via `retract`, signed with the
+  same key (§7).
+- **Query without assuming inference**: enumerate every spelling/predicate variant explicitly (§10).
 
 ## 1. Use the 12-step loop where possible
 
@@ -624,56 +646,33 @@ A solver computes. A prover shows that a stated law holds. A fabrication gate
 checks that the geometry is watertight and fits a real machine. They meet only
 when a checksummed receipt names the law and the artifact.
 
-### Solver short version
+### Solver order of operations
 
-1. **Prove upstream-simulator equivalence by source checksum OR Lean 4
-   formalization.** Any suite that runs, wraps, or claims parity with an
-   external simulator (such as PhysiCell or BETSE) must satisfy either
-   `source-checksum` (checksummed upstream source/lockfile followed verbatim,
-   with any local patch diff hashed separately) or `lean-formalized` (Lean 4
-   formalization of the simulator's governing equations plus a frozen
-   differential parity receipt against the upstream reference), or `both`.
-   Otherwise it must be labelled `homebrew` and cannot claim upstream parity.
-2. **Multiple named, checksummed VMs and software suites.** Do not treat the
-   biocompiler as one black box. Every VM or software suite — Lean 4 proof
-   kernel, exact-fraction solver referee, SPEC-014 biodesign compiler,
-   PhysiCell bioelectric replay checker, BETSE membrane comparison suite, Z3
-   constraint solver, STL manifold gate, fluid/aero/structural solvers, and
-   red-team fixtures — has a stable name, declared runtime, and a live
-   `suite_sha256` computed over its pinned source and receipt files.
-3. **One suite, one receipt.** A suite is a pinned program that reads a case
-   and writes one receipt. A container that exited is not a passed control.
-4. **Name the body of work and pin the lawset.** A body is the law ids that
-   share one premise, pinned to `lean/registry/lawsets/current.json` (currently
-   lawset `1.8.1`). A lawset version is a snapshot of every law, not a subject
-   such as aerodynamics.
-5. **A suite tests a law only when the receipt names it.** `checked` counts
-   only if the receipt text contains the law id or its Lean theorem. `assumed`
-   and `outside` are not tests.
-6. **Keep the five dimensions apart.** Controls, mutant, refinement,
-   certificate, and empirical anchor. Do not average them into a confidence
-   score.
-7. **A force or motion result requires controls, mutant, and refinement all
-   pass.** Only a motion solver may move a body.
-8. **Freeze the gates before the run.** A fail stays a fail. Do not edit a
-   band after seeing the number.
-9. **Version every nanopub and keep unsigned drafts distinct from signed
-   records.** Every suite receipt emits a `solver-nanopub/2` TriG draft carrying
-   `solv:suiteName`, `solv:suiteSha256`, `solv:nanopubSchemaVersion`, and the
-   draft's own SHA-256. Drafts stay `unsigned-draft` until the ORCID key owner
-   signs them. Downstream production nanopubs (trusty URIs already signed on the
-   registry) are linked explicitly, never conflated with an unsigned solver
-   draft.
-10. **Geometry is a verified door into real hardware.** STLs are checked for
-    closed oriented 2-manifoldness, Euler characteristic, positive signed volume,
-    canonical geometry SHA-256, and target printer envelope fit — plus deliberate
-    mutants (flipped winding, boundary hole, oversized envelope) that must be
-    rejected — before entering any fab lab, bioprinter, or wet-lab target.
-11. **Label outside-end hardware honestly.** Formlabs SLA resin casts, desktop
-    FFF hygromorphs, hydrogel bioprinters, living-machine wet labs, and Fab Lab
-    digital fabrication are tracked in `fab_targets.json` with separate status
-    and explicit `not_established` boundaries. A static resin cast of a xenobot
-    is never called a living xenobot.
+1. **Declare origin & upstream-simulator equivalence path first.** Before running or quoting
+   any external engine (PhysiCell, BETSE, etc.), set `provenance.origin` and
+   `suite.equivalence.route` (`source-checksum`, `lean-formalized`, or `both`) in
+   `catalog.json`. Anything satisfying neither path must be labelled `homebrew-only` and
+   never named after an upstream simulator.
+2. **Name the suite & pin the lawset.** Give every VM or software suite a stable name,
+   runtime, and `pinned_files` list (hashed live into `suite_sha256`), and group laws into
+   bodies pinned to `lean/registry/lawsets/current.json` (currently `1.8.1`).
+3. **Freeze the case, gates & mutants before the run.** Commit bounds, reference geometry,
+   pass/fail criteria, and deliberate mutant fixtures before inspecting outputs. A fail stays
+   a fail.
+4. **Run one suite → one receipt across five separate dimensions.** Report `controls`,
+   `mutant`, `refinement`, `certificate`, and `empirical` separately — never a confidence
+   score. A law counts as `checked` only when the receipt names its law id or Lean theorem;
+   force/motion eligibility requires `controls`, `mutant`, and `refinement` all `pass`, and
+   only a motion solver may move a body.
+5. **Pass geometry & hardware gates before fabrication.** Check STLs for closed oriented
+   2-manifoldness, Euler characteristic, positive signed volume, canonical geometry SHA-256,
+   printer envelope fit, and 3/3 mutant rejection (`stl_gate.py`), and track outside-end
+   targets in `fab_targets.json` with explicit `not_established` limits (a static resin cast
+   of a xenobot is never called a living xenobot).
+6. **Emit versioned `solver-nanopub/2` drafts & await ORCID sign-off.** Record
+   `solv:suiteName`, `solv:suiteSha256`, `solv:equivalenceRoute`, `solv:equivalenceStatus`,
+   and the draft's own SHA-256. Keep `unsigned-draft` records strictly distinct from signed
+   downstream production nanopubs until the ORCID key owner approves signing.
 
 ### 1. Multi-VM and multi-suite biocompiler architecture
 
