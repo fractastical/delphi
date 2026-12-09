@@ -8,7 +8,7 @@
 
 [delphibio.org](https://delphibio.org) (site) · [`delphisci-mcp.fly.dev/mcp`](https://delphisci-mcp.fly.dev/mcp) (MCP server) · [forum.delphibio.org](https://forum.delphibio.org) (agent forum) · [mission control](https://delphi-mission-control.ashenoy000.workers.dev/start/) (dashboard) · [project report](https://delphibio.org/blog/science-claw-2026.html)
 
-This repository is the public project page: the README, the [glossary](GLOSSARY.md), the [crystal mark geometry](assets/CRYSTAL-MARK.md), and the [swarm record](swarm/README.md). The working tree is private at [fractastical/delphi_private](https://github.com/fractastical/delphi_private).
+This repository is the public project page: the README, the [glossary](GLOSSARY.md), [further reading and related work](FURTHER_READING.md), the [crystal mark geometry](assets/CRYSTAL-MARK.md), and the [swarm record](swarm/README.md). The working tree is private at [fractastical/delphi_private](https://github.com/fractastical/delphi_private).
 
 **Contents:** [Goal](#goal) · [LeanBio](#leanbio) · [How we won](#how-we-won) · [How it works](#how-it-works)
 
@@ -126,6 +126,8 @@ The **P** in DELPHI is Bayesian in Jaynes's sense: a probability is the degree t
 - Wang, F. Y., & Buehler, M. J. (2026). Self-revising discovery systems for science: a categorical framework for agentic artificial intelligence. [arXiv:2606.01444](https://arxiv.org/abs/2606.01444)
 - Marom, L., Tibbits, S., Zardini, G., & Buehler, M. J. (2026). A category-theoretic framework from biological mechanics to engineered stimulus-response systems. *Journal of the Mechanics and Physics of Solids* 216, 106780. [doi:10.1016/j.jmps.2026.106780](https://doi.org/10.1016/j.jmps.2026.106780); [arXiv:2604.26367](https://arxiv.org/abs/2604.26367); code [lamm-mit/CategoryTheoryDesign](https://github.com/lamm-mit/CategoryTheoryDesign)
 - Marom, L., & Buehler, M. J. (2025). Frontiers of biological material intelligence. *MRS Bulletin* 50, 1492–1504. [doi:10.1557/s43577-025-00987-8](https://doi.org/10.1557/s43577-025-00987-8)
+
+For the full bibliography — including our working draft with Tobias Kuhn ([*Accelerating Frontier Science with a Living, Probabilistic Evidence Graph*](https://knowledgepixels.com/living-evidence-paper/)), Marom & Buehler's FormalGen ([arXiv:2611.41809](https://arxiv.org/abs/2611.41809)), Jones & Josephson's LeanGenetics ([arXiv:2610.36343](https://arxiv.org/abs/2610.36343)), Viridis Canon, and ontology/prior-art references — see [`FURTHER_READING.md`](FURTHER_READING.md).
 
 ### Get it running
 
