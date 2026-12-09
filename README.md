@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" alt="DELPHI seal" width="220">
 </p>
 
-# delphisci
+# DELPHI
 
 **DELPHI**: **D**istributed **E**pistemic **L**ayer for **P**robabilistic **H**ypothesis **I**nference. A graph of source-cited claims about living things, with Lean 4 proofs where the claim is mathematics, pre-registered tests against public data where it is empirical, and every record published as a signed nanopublication that any MCP client can query. Built at **Science Claw Hack @ MIT** (Oct 30 – Nov 1, 2026); second overall, first in the alphaXiv and Nebius tracks.
 
